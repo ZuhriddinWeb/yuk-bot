@@ -1,0 +1,12 @@
+{
+  "name": "yuk-bot",
+  "private": true,
+  "scripts": {
+    "install:all": "cd server && npm install && cd ../miniapp && npm install",
+    "build": "cd miniapp && npm install --include=dev && npm run build && cd ../server && npm install --include=dev && npm run build",
+    "start": "cd server && npm start"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
