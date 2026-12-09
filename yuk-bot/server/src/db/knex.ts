@@ -1,12 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import knexFactory, { type Knex } from 'knex';
-import { config } from '../config.js';
+import { config, dbEnvReport } from '../config.js';
 import { migrationSource } from './migrations.js';
 
 function buildConfig(): Knex.Config {
   if (config.db.client === 'mysql') {
-    if (!config.db.url) throw new Error('DB_CLIENT=mysql, lekin DATABASE_URL berilmagan');
+    if (!config.db.url) throw new Error(`DB_CLIENT=mysql, lekin baza manzili topilmadi. Holat: ${dbEnvReport()}`);
     return {
       client: 'mysql2',
       connection: config.db.url,

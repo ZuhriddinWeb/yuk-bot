@@ -8,6 +8,27 @@ function req(name: string): string {
 
 const isProd = process.env.NODE_ENV === 'production';
 
+/**
+ * MySQL manzili: birinchi bo'sh bo'lmagan qiymat olinadi.
+ * Railway havolasi bo'sh qaytsa ham MYSQLHOST/MYSQLUSER/... dan yig'ib oladi.
+ */
+function mysqlUrl(): string {
+  const e = process.env;
+  const direct = [e.DATABASE_URL, e.MYSQL_URL, e.MYSQL_PRIVATE_URL].find((v) => v && v.trim() && !v.includes('${{'));
+  if (direct) return direct.trim();
+  if (e.MYSQLHOST && e.MYSQLUSER) {
+    const pass = encodeURIComponent(e.MYSQLPASSWORD ?? e.MYSQL_ROOT_PASSWORD ?? '');
+    return `mysql://${e.MYSQLUSER}:${pass}@${e.MYSQLHOST}:${e.MYSQLPORT ?? 3306}/${e.MYSQLDATABASE ?? e.MYSQL_DATABASE ?? 'railway'}`;
+  }
+  return '';
+}
+
+/** Diagnostika: qaysi baza o'zgaruvchilari mavjud (qiymatlarisiz) */
+export function dbEnvReport() {
+  const keys = ['DATABASE_URL', 'MYSQL_URL', 'MYSQL_PRIVATE_URL', 'MYSQLHOST', 'MYSQLUSER', 'MYSQLPASSWORD', 'MYSQLDATABASE'];
+  return keys.map((k) => `${k}=${process.env[k] ? (process.env[k]!.includes('${{') ? 'HAVOLA ULANMAGAN' : 'bor') : 'yo‘q/bo‘sh'}`).join(', ');
+}
+
 export const config = {
   isProd,
   port: Number(process.env.PORT ?? 3000),
@@ -29,7 +50,7 @@ export const config = {
   db: {
     client: (process.env.DB_CLIENT ?? 'sqlite') as 'sqlite' | 'mysql',
     sqliteFile: process.env.SQLITE_FILE ?? './data/dev.sqlite',
-    url: process.env.DATABASE_URL ?? process.env.MYSQL_URL ?? '',
+    url: mysqlUrl(),
   },
   // Production'da bypass hech qachon ishlamaydi
   devAuthBypass: !isProd && process.env.DEV_AUTH_BYPASS === 'true',
