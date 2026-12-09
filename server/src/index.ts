@@ -34,7 +34,8 @@ async function main() {
       return reply.code(err.statusCode).send({ error: err.message });
     }
     req.log.error(err);
-    reply.code(err.statusCode ?? 500).send({ error: config.isProd ? 'Server xatosi' : err.message });
+        const e = err as { statusCode?: number; message?: string };
+    reply.code(e.statusCode ?? 500).send({ error: config.isProd ? 'Server xatosi' : e.message ?? 'Xato' });
   });
 
   app.decorateRequest('user', null as any);

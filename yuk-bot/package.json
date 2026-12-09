@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "install:all": "cd server && npm install && cd ../miniapp && npm install",
-    "build": "cd miniapp && npm install --include=dev && npm run build && cd ../server && npm install --include=dev && npm run build",
+    "build": "cd miniapp && npm install --include=dev && npm run build && cd ../server && npm install --include=dev --omit=optional && npm run build",
     "start": "cd server && npm start"
   },
   "engines": {
